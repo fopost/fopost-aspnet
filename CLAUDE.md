@@ -43,12 +43,6 @@ src/FoPost.AspNetCore/
   FoPostOptions.cs                     bound from the "FoPost" configuration section
   FoPostDefaults.cs                    client name, webhook path, header names
   FoPostServiceCollectionExtensions.cs AddFoPost — three overloads
-  FoPostBlogOptions.cs                 bound from "FoPost:Blog"
-  Articles/
-    FoPostArticleEndpoint.cs           the handler behind MapFoPostArticles
-    FoPostArticleEndpointRouteBuilderExtensions.cs
-    FoPostArticleServiceCollectionExtensions.cs   AddFoPostArticleHandler
-    IFoPostArticlePublishedHandler.cs
   Webhooks/
     FoPostWebhookSignature.cs          HMAC-SHA256 compute/verify kept for callers and tests
     FoPostWebhookRequest.cs            raw body + header list for FoPostWebhooks.Verify
@@ -86,8 +80,7 @@ That is the documented way to keep DNS fresh behind a long-lived `HttpClient`. D
 | `FoPost.FoPostClientOptions` | `FoPostClientOptions.cs` — `ApiKey`, `BearerToken`, `BaseUrl`, `Timeout`, `MaxRetries`, `HttpClient`, and the `Default*` constants |
 | `FoPost.FoPostException` and subclasses | `Errors/FoPostException.cs` — `Status`, `Code`, `Body` |
 | `FoPost.Resources.WorkspacesResource.ListAsync` | `Resources/WorkspacesResource.cs` — the health check's probe |
-| `FoPost.FoPostWebhooks.Verify`, `FoPostWebhookEnvelope`, `FoPostWebhookVerificationException` | `Webhooks/FoPostWebhooks.cs` — both endpoints verify through it |
-| `FoPost.BlogArticlePublishedPayload` | `Models/Blog.cs` — what `MapFoPostArticles` hands the handler |
+| `FoPost.FoPostWebhooks.Verify`, `FoPostWebhookEnvelope`, `FoPostWebhookVerificationException` | `Webhooks/FoPostWebhooks.cs` — the endpoint verifies through it |
 
 `FoPostClientOptions.HttpClient` is the reason `IHttpClientFactory` integration is possible at
 all: when it is set, the SDK neither configures nor disposes the client. That is documented on
@@ -108,15 +101,13 @@ endpoints here only read raw bytes and headers and hand them over:
 - `X-FoPost-Timestamp: <unix seconds>` plus `X-FoPost-Signature-256` over
   `<timestamp>.<rawBody>`; preferred when present, refused past 300 s.
 - `X-FoPost-Event: <event>`, `X-FoPost-Delivery: <delivery id>`.
-- A website blog target receives the same envelope signed with the per-workspace website
-  secret (`FoPost:Blog:WebhookSecret`); `article.test` is its connection test.
 - Delivery is retried 5 times with exponential backoff on any non-2xx; a webhook is
   auto-disabled after 10 consecutive failures.
 
 ## Parent dependency
 
-The manifest pins `<PackageReference Include="FoPost.Sdk" Version="0.3.0" />`, which is on
-NuGet (checked 2026-10-18), so a plain `dotnet restore` resolves it from nuget.org. The
+The manifest pins `<PackageReference Include="FoPost.Sdk" Version="0.4.0" />`, which is on
+NuGet (checked 2026-12-25), so a plain `dotnet restore` resolves it from nuget.org. The
 parent-from-source shim (`fopost-local` source, `local-packages/`, the `.parent/` checkout in
 CI) was removed the same day; reintroduce it only if a build has to track an unreleased parent.
 

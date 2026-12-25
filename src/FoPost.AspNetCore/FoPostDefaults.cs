@@ -12,9 +12,6 @@ public static class FoPostDefaults
     /// <summary>Default route <c>MapFoPostWebhook</c> listens on.</summary>
     public const string WebhookPath = "/fopost/webhook";
 
-    /// <summary>Default route <c>MapFoPostArticles</c> listens on.</summary>
-    public const string ArticlesPath = "/fopost/articles";
-
     /// <summary>Default name of the health check registered by <c>AddFoPostHealthCheck</c>.</summary>
     public const string HealthCheckName = "fopost";
 
